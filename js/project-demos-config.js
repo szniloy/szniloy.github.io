@@ -30,6 +30,9 @@
           },
           Tip: in Figma set the prototype device to "None" so it fills the phone.
 
+        FULL WEB APP (like Rondo: its own folder in resources/prototypes/):
+          myapp: { type:'app', src:'resources/prototypes/myapp/index.html', name:'...', ... }
+
         BUILT-IN CODED PROTOTYPE (already made: 'food', 'chat', 'air'):
           myapp: { type:'prototype', prototype:'food', name:'...', ... }
 
@@ -39,11 +42,12 @@
 const BOOK_CALL_URL = 'https://cal.com/mdniloydev/15min';
 
 const PROJECT_DEMOS = {
-  food: {
-    type:'video', src:'resources/videos/food-app.mp4',
-    name:'Food App', tagline:'Order in a few taps. <em>Track every minute.</em>',
-    about:'Browse the menu, pick a size, check out and watch the order move from kitchen to door in real time. Switch to the Restaurant view to see the kitchen dashboard that accepts and manages the same orders.',
-    logo:'🍕', accent:'#2ECC71', repo:'https://github.com/szniloy/food_app'
+  rondo: {
+    type:'app', src:'resources/prototypes/rondo/index.html', bg:'#F0BE45',
+    name:'Rondo', tagline:'Spin the table. <em>Ring for dinner.</em>',
+    about:'Version 2 of my Restaurant App, with a new name, a new look and a new way to order. Spin the table to choose a dish, tap out what you don\'t want, ring the bell to order, or book a table. It is a demo, so nothing you type is sent or saved.',
+    logo:'🛎️', accent:'#F5C94A', meta:['Version 2','32 screens'],
+    repo:'https://github.com/szniloy/food_app', repoLabel:'Version 1 on GitHub'
   },
   chat: {
     type:'prototype', prototype:'chat',
