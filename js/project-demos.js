@@ -707,6 +707,7 @@ PROTOTYPES.air = (() => {
     let meta = [];
     if(d.type==='prototype'){ const p=PROTOTYPES[d.prototype]; meta=[screensOf(p).length+' screens', p.flows.length+' flows', 'Clickable prototype']; }
     else if(d.type==='video') meta=['Video walkthrough'];
+    else if(d.type==='app') meta=[...(d.meta||[]), 'Clickable prototype'];
     else meta=['Interactive prototype'];
     if(stack.length) meta.push(stack.join(' · '));
     intro.innerHTML = `<div class="pm-logo" aria-hidden="true">${d.logo||'📱'}</div>
@@ -715,7 +716,7 @@ PROTOTYPES.air = (() => {
       ${d.about?`<p class="pm-about">${d.about}</p>`:''}
       <div class="pm-meta">${meta.map(m=>`<span>${m}</span>`).join('')}</div>
       <div class="pm-ctas">
-        ${d.repo?`<a class="pm-btn pm-ghost" href="${d.repo}" target="_blank" rel="noopener noreferrer">View on GitHub <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg></a>`:''}
+        ${d.repo?`<a class="pm-btn pm-ghost" href="${d.repo}" target="_blank" rel="noopener noreferrer">${d.repoLabel||'View on GitHub'} <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg></a>`:''}
         <a class="pm-btn pm-primary" href="${BOOK_CALL_URL}" target="_blank" rel="noopener noreferrer">Build an app like this →</a>
       </div>`;
   }
@@ -779,13 +780,65 @@ PROTOTYPES.air = (() => {
       <div class="pm-list"></div><div class="pm-pf"><span><kbd>Esc</kbd> close</span></div>`;
   }
 
+  /* ---------- full web app inside the phone (type:'app') ----------
+     The app lives in its own folder and tells this popup which screens it has,
+     so the screen list, Restart and the arrow keys work like the built-in ones. */
+  let webApp = null;
+  const askApp = m => { const f = screen.querySelector('.pm-iframe'); if(webApp && f && f.contentWindow) f.contentWindow.postMessage({pmApp:1, ...m}, '*'); };
+  function goApp(id){
+    askApp({go:id});
+    if(window.innerWidth<=1020) phoneWrap.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+  function openApp(d){
+    proto = null; applyTheme(null);
+    webApp = { ids:[], cur:'' };
+    screen.innerHTML = `<iframe class="pm-iframe" style="background:${pmEsc(d.bg||'#000')}" src="${pmEsc(d.src)}" title="${pmEsc(d.name||'Prototype')}"></iframe>` +
+      `<div class="pm-app-bar">${chrome(false)}</div><div class="pm-homebar"></div>`;
+    panel.innerHTML = panelHead(d, 'Clickable prototype', '<button class="pm-restart" data-pm="restart-app">↻ Restart</button>') +
+      `<p class="pm-hint">Tap through the phone like a real app, or jump to any screen below.</p>
+      <a class="pm-open-link" href="${pmEsc(d.src)}" target="_blank" rel="noopener noreferrer">Open full screen ↗</a></div>
+      <div class="pm-list"></div>
+      <div class="pm-pf"><span><kbd>←</kbd> <kbd>→</kbd> step through screens</span><span><kbd>R</kbd> restart</span><span><kbd>Esc</kbd> close</span></div>`;
+    screen.querySelector('.pm-iframe').addEventListener('load', ()=>askApp({hello:1}));
+  }
+  function appKey(key){
+    if(!webApp) return false;
+    const i = webApp.ids.indexOf(webApp.cur), n = webApp.ids.length;
+    if(key==='ArrowRight' && n) goApp(webApp.ids[Math.min(n-1, i+1)]);
+    else if(key==='ArrowLeft' && n) goApp(webApp.ids[Math.max(0, i-1)]);
+    else if(key==='r' || key==='R') askApp({restart:1});
+    else return false;
+    return true;
+  }
+  window.addEventListener('message', e=>{
+    const f = screen.querySelector('.pm-iframe'), m = e.data;
+    if(!webApp || !f || e.source!==f.contentWindow || !m || m.pmApp!==1) return;
+    if(m.key){ if(m.key==='Escape') close(); else appKey(m.key); return; }
+    if(Array.isArray(m.flows) && !webApp.ids.length){
+      webApp.ids = m.flows.flatMap(([,l])=>l.map(x=>x[0]));
+      panel.querySelector('.pm-list').innerHTML = m.flows.map(([name,l])=>`<div class="pm-flow">${pmEsc(name)}</div><div class="pm-items">${l.map(([id,label])=>`<button class="pm-it" data-app="${pmEsc(id)}"><em>${String(webApp.ids.indexOf(id)+1).padStart(2,'0')}</em>${pmEsc(label)}</button>`).join('')}</div>`).join('');
+    }
+    if(m.at !== undefined){
+      if(webApp.ids.includes(m.at)) webApp.cur = m.at;
+      screen.querySelectorAll('.pm-sbar,.pm-homebar').forEach(x=>x.classList.toggle('pm-light', !!m.dark));
+      let on = null;
+      panel.querySelectorAll('.pm-it[data-app]').forEach(b=>{ const y = b.dataset.app===m.at; b.classList.toggle('pm-on', y); if(y) on = b; });
+      const list = panel.querySelector('.pm-list');
+      if(on && list.scrollHeight > list.clientHeight){
+        const t = on.offsetTop - list.offsetTop;
+        if(t < list.scrollTop || t > list.scrollTop + list.clientHeight - 44) list.scrollTop = t - 60;
+      }
+    }
+  });
+
   /* ---------- open / close ---------- */
   function open(d, card){
-    demo = d; lastFocus = card || document.activeElement;
+    webApp = null; demo = d; lastFocus = card || document.activeElement;
     modal.style.setProperty('--pm-accent', d.accent || '#00E5FF');
     buildIntro(d, card);
     if(d.type==='prototype') openPrototype(d);
     else if(d.type==='video') openVideo(d);
+    else if(d.type==='app') openApp(d);
     else openEmbed(d);
     overlay.classList.add('pm-show'); overlay.setAttribute('aria-hidden','false');
     fitPhone();
@@ -799,7 +852,7 @@ PROTOTYPES.air = (() => {
     overlay.classList.remove('pm-in'); overlay.setAttribute('aria-hidden','true');
     document.documentElement.style.overflow=''; document.body.style.overflow='';
     const v = document.getElementById('pmVideo'); if(v){ v.pause(); }
-    setTimeout(()=>{ if(!overlay.classList.contains('pm-in')){ overlay.classList.remove('pm-show'); screen.innerHTML=''; proto=null; demo=null; } }, 320);
+    setTimeout(()=>{ if(!overlay.classList.contains('pm-in')){ overlay.classList.remove('pm-show'); screen.innerHTML=''; proto=null; webApp=null; demo=null; } }, 320);
     if(lastFocus && lastFocus.focus) lastFocus.focus({preventScroll:true});
   }
   closeBtn.addEventListener('click', close);
@@ -811,7 +864,9 @@ PROTOTYPES.air = (() => {
     if(it && it.dataset.s){ go(it.dataset.s); return; }
     const v = document.getElementById('pmVideo');
     if(it && it.dataset.t !== undefined){ if(v){ v.currentTime = Number(it.dataset.t); v.play().catch(()=>{}); } panel.querySelectorAll('.pm-it[data-t]').forEach(b=>b.classList.toggle('pm-on', b===it)); return; }
+    if(it && it.dataset.app){ goApp(it.dataset.app); return; }
     const b = e.target.closest('[data-pm]');
+    if(b && b.dataset.pm==='restart-app'){ askApp({restart:1}); return; }
     if(b && b.dataset.pm==='restart' && proto){ S = proto.init(); go(proto.start); return; }
     if(b && b.dataset.pm==='replay' && v){ v.currentTime = 0; v.play().catch(()=>{}); return; }
     const view = e.target.closest('[data-view]'); if(view && proto){ go(view.dataset.view); return; }
@@ -832,6 +887,7 @@ PROTOTYPES.air = (() => {
         else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); } }
       return;
     }
+    if(webApp){ if(!e.metaKey && !e.ctrlKey && appKey(e.key)) e.preventDefault(); return; }
     if(proto){
       const all = screensOf(proto), i = all.indexOf(cur);
       if(e.key==='ArrowRight'){ e.preventDefault(); go(all[Math.min(all.length-1, i+1)]); }
