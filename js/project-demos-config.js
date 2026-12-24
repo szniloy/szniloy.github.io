@@ -47,7 +47,7 @@ const PROJECT_DEMOS = {
     name:'Rondo', tagline:'Spin the table. <em>Ring for dinner.</em>',
     about:'Version 2 of my Restaurant App, with a new name, a new look and a new way to order. Spin the table to choose a dish, tap out what you don\'t want, ring the bell to order, or book a table. It is a demo, so nothing you type is sent or saved.',
     logo:'🛎️', accent:'#F5C94A', meta:['Version 2','32 screens'],
-    repo:'https://github.com/szniloy/food_app', repoLabel:'Version 1 on GitHub'
+    repo:'https://github.com/szniloy/rondo-food-app-v2'
   },
   chat: {
     type:'prototype', prototype:'chat',
