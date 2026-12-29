@@ -30,10 +30,10 @@
           },
           Tip: in Figma set the prototype device to "None" so it fills the phone.
 
-        FULL WEB APP (like Rondo: its own folder in resources/prototypes/):
+        FULL WEB APP (like Rondo and Daylong: its own folder in resources/prototypes/):
           myapp: { type:'app', src:'resources/prototypes/myapp/index.html', name:'...', ... }
 
-        BUILT-IN CODED PROTOTYPE (already made: 'food', 'chat', 'air'):
+        BUILT-IN CODED PROTOTYPE (already made: 'food', 'chat'):
           myapp: { type:'prototype', prototype:'food', name:'...', ... }
 
      3. Leave src:'' to hide the popup until the video/link is ready.
@@ -62,11 +62,12 @@ const PROJECT_DEMOS = {
     logo:'📚', accent:'#F7931E', repo:'https://github.com/szniloy/book_store_app',
     chapters:[['Home & discovery',0],['Book details',8],['Start reading',16]]
   },
-  air: {
-    type:'prototype', prototype:'air',
-    name:'Air Ticket', tagline:'Book your flight. <em>Pick your seat.</em>',
-    about:'Search a route, compare flights, choose seats on a live seat map and get a boarding ticket with QR code. Change the class or passengers and the prices update.',
-    logo:'✈️', accent:'#1E88E5', repo:'https://github.com/szniloy/air_ticket_booking_app'
+  daylong: {
+    type:'app', src:'resources/prototypes/daylong/index.html', bg:'#A9CFEC',
+    name:'Daylong', tagline:'Live a day in a home <em>before you buy it.</em>',
+    about:'A 3D real estate app for home buyers. Turn the home with your finger, drag the sun to change the time, hear how loud each room gets, place your own sofa, then book a visit, make an offer and follow it to the keys. It is a demo, so nothing you type is sent and no money moves.',
+    logo:'🏡', accent:'#8FC0EA', meta:['71 screens'],
+    repo:''                                     // ← add the GitHub link here
   },
   streaming: {
     type:'video', src:'',                       // ← add e.g. 'resources/videos/video-streaming.mp4'

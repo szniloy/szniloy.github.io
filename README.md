@@ -21,7 +21,9 @@ szniloy.github.io/
     ├── images/                      Project card images
     ├── videos/                      Demo recordings (.mp4)
     └── prototypes/                  Prototype files
-        └── food-app/                Photos used inside the Food App prototype
+        ├── food-app/                Photos used inside the Food App prototype
+        ├── rondo/                   Rondo restaurant app
+        └── daylong/                 Daylong 3D real estate app
 ```
 
 ## Project demos (popup prototype / video)
@@ -52,7 +54,12 @@ myapp: {
 myapp: { type:'embed', src:'https://www.figma.com/proto/....', name:'My App', tagline:'...', about:'...', logo:'🚀', accent:'#7C6CFF', repo:'...' },
 ```
 
-**Built-in coded prototype**: `food`, `chat` and `air` (`type:'prototype', prototype:'food'`).
+**Full web app** (its own folder with its own screens, like Rondo and Daylong):
+```js
+myapp: { type:'app', src:'resources/prototypes/myapp/index.html', name:'My App', tagline:'...', about:'...', logo:'🚀', accent:'#7C6CFF', repo:'...' },
+```
+
+**Built-in coded prototype**: `food` and `chat` (`type:'prototype', prototype:'food'`).
 
 ### Notes
 - `src:''` keeps the popup hidden until the video or link is ready. The card then works like a normal card.

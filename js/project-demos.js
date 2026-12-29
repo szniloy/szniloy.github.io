@@ -1,5 +1,5 @@
 /* =====================================================================
-   PROJECT DEMOS — popup engine + built-in prototypes (food, chat, air)
+   PROJECT DEMOS — popup engine + built-in prototypes (food, chat)
    Settings live in project-demos-config.js. No need to edit this file.
    ===================================================================== */
 /* ===================== ICONS (used inside the prototypes) ===================== */
@@ -23,12 +23,6 @@ const PM_ICON = (()=>{
     search: s('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'),
     send: s('<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>'),
     phone: s('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>'),
-    plane: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>`,
-    swap: s('<path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/>'),
-    calendar: s('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
-    seat: s('<path d="M6 4v9a2 2 0 0 0 2 2h8"/><path d="M6 15l-1 5M16 15l2 5M9 9h6l2 6"/>'),
-    caret: s('<path d="M6 9l6 6 6-6"/>'),
-    ticket: s('<path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/>'),
     lock: s('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
     bike: s('<circle cx="5.5" cy="17" r="3"/><circle cx="18.5" cy="17" r="3"/><path d="M5.5 17l4-8h5l4 8M9.5 9L8 6H6M14.5 9l2-3h2"/>'),
     play: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>`
@@ -437,156 +431,6 @@ PROTOTYPES.chat = (() => {
       search:(S,api,form)=>{ S.q=form.querySelector('input').value; api.refresh(); }
     },
     inputs:{ pmChatSearch:(S,api,el)=>{ S.q=el.value; api.refresh(); } }
-  };
-})();
-
-/* ---------------------------------- AIR ---------------------------------- */
-PROTOTYPES.air = (() => {
-  const CITIES = [['Dubai','DXB'],['Bangladesh','DAC'],['London','LHR'],['Singapore','SIN'],['New York','JFK'],['Kuala Lumpur','KUL']];
-  const CLASSES = [['Economy Class',0.55],['Business Class',1],['First Class',1.8]];
-  const FLIGHTS = [
-    {id:'ek', air:'Emirates', bg:'#D71921', fg:'#fff', dur:'4h 30m', dep:'12:30', price:1216.66},
-    {id:'bg', air:'Biman Bangladesh', bg:'#fff', fg:'#D2232A', dur:'5h 10m', dep:'09:15', price:534.27},
-    {id:'fz', air:'flydubai', bg:'#0B3C7C', fg:'#fff', dur:'4h 50m', dep:'18:45', price:689.40}
-  ];
-  const TAKEN = new Set(['A1','A2','B4','C7','D2','D5','E1','E4','F7','B9','E9','C11','A12','F12','D13']);
-  const code = c => (CITIES.find(x=>x[0]===c)||CITIES[0])[1];
-  const cls = S => CLASSES.find(c=>c[0]===S.cls) || CLASSES[1];
-  const fl = S => FLIGHTS.find(f=>f.id===S.flight) || FLIGHTS[0];
-  const fare = (S,f) => +(f.price*cls(S)[1]).toFixed(2);
-  const pax = S => S.adults + S.kids;
-  const dateOf = d => { const x=new Date(); x.setDate(x.getDate()+d); return x; };
-  const dShort = d => dateOf(d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
-  const dLong = d => { const x=dateOf(d); return x.getDate()+' '+x.toLocaleDateString('en-GB',{month:'short'})+', '+x.getFullYear(); };
-  const top = (t, back) => `<div class="ui-top"><button class="ui-back" data-go="${back}" aria-label="Back">${PM_ICON.back}</button><div class="ui-title">${t}</div></div>`;
-  const badge = f => `<span class="ui-airline" style="background:${f.bg};color:${f.fg}">${f.air}</span>`;
-  const route = (S,f) => `<div class="ui-route"><div><div class="ui-mute ui-small">${S.from}</div><div class="ui-code">${code(S.from)}</div></div>
-      <div class="ui-line">${PM_ICON.plane}</div><div style="text-align:right"><div class="ui-mute ui-small">${S.to}</div><div class="ui-code">${code(S.to)}</div></div></div>`;
-  const qr = (seed) => { // decorative QR-style code
-    const N=25, cells=[]; let x=seed*9301+49297;
-    const rnd=()=>{ x=(x*9301+49297)%233280; return x/233280; };
-    const finder=(r,c)=>[[0,0],[0,N-7],[N-7,0]].some(([fr,fc])=>r>=fr&&r<fr+7&&c>=fc&&c<fc+7);
-    const fOn=(r,c)=>{ for(const [fr,fc] of [[0,0],[0,N-7],[N-7,0]]){ if(r>=fr&&r<fr+7&&c>=fc&&c<fc+7){ const a=r-fr,b=c-fc; return a===0||a===6||b===0||b===6||(a>=2&&a<=4&&b>=2&&b<=4); } } return false; };
-    for(let r=0;r<N;r++) for(let c=0;c<N;c++){ if(finder(r,c)? fOn(r,c) : rnd()>0.52) cells.push(`<rect x="${c}" y="${r}" width="1" height="1"/>`); }
-    return `<svg viewBox="0 0 ${N} ${N}" shape-rendering="crispEdges" fill="#111" width="104" height="104">${cells.join('')}</svg>`;
-  };
-  const nav = on => `<div class="ui-tabbar">
-      ${[['home','home','Home'],['results','compass','Explore'],['ticket','ticket','Tickets'],['me','user','Profile']].map(([id,ic,l])=>
-      `<button class="ui-tab ${on===id?'ui-on':''}" ${id==='me'?'data-act="toast" data-v="Profile: Md Abir · 2 trips this year"':id==='ticket'?'data-act="mytix"':`data-go="${id}"`}>${PM_ICON[ic]}${on===id?l:''}</button>`).join('')}</div>`;
-
-  return {
-    theme:{bg:'#1B1C1E', card:'#26282B', card2:'#2F3236', ink:'#fff', mute:'#9CA3AF', acc:'#1E88E5', line:'#34373B', onAcc:'#fff'},
-    light:true,
-    start:'home',
-    flows:[
-      {name:'Search', screens:['home','results']},
-      {name:'Booking', screens:['seats','ticket','done']}
-    ],
-    init(){ return { from:'Dubai', to:'Bangladesh', adults:3, kids:1, cls:'Business Class', dep:7, ret:8, flight:'ek', seats:[], booked:false, ref:'' }; },
-    screens:{
-      home:{ label:'Book flights', render:S=>`
-        <div class="ui-map"></div>
-        <div class="ui-pad" style="position:relative">
-          <div class="ui-between"><div class="ui-flex"><div class="ui-av" style="background:#4B5563;width:34px;height:34px;font-size:12px">MA</div><b>Md Abir</b></div>
-            <button class="ui-iconbtn" style="background:transparent" data-act="toast" data-v="Price alert: DXB → DAC dropped 8%" aria-label="Notifications">${PM_ICON.bell}</button></div>
-          <div class="ui-h1" style="font-size:24px;margin:18px 0 16px">Book your<br>flights</div>
-          <div class="ui-card" style="padding:4px 14px 16px">
-            <div style="position:relative">
-              <div class="ui-field-lbl">From</div>
-              <button class="ui-fieldbox" data-act="city" data-v="from">${PM_ICON.plane}${S.from}<span class="ui-caret">${PM_ICON.caret}</span></button>
-              <div class="ui-field-lbl">To</div>
-              <button class="ui-fieldbox" data-act="city" data-v="to"><span style="transform:rotate(90deg)">${PM_ICON.plane}</span>${S.to}<span class="ui-caret">${PM_ICON.caret}</span></button>
-              <button class="ui-swap" data-act="swap" aria-label="Swap cities" style="top:58%">${PM_ICON.swap}</button>
-            </div>
-            <div class="ui-field-lbl">Passengers</div>
-            <div class="ui-fieldbox" style="padding:8px 10px">${PM_ICON.users}<span>Adults</span><span class="ui-step2"><button data-act="pax" data-v="adults|-1" aria-label="Fewer adults">−</button><b style="min-width:14px;text-align:center">${S.adults}</b><button data-act="pax" data-v="adults|1" aria-label="More adults">+</button></span></div>
-            <div class="ui-fieldbox" style="padding:8px 10px;margin-top:8px">${PM_ICON.user}<span>Children</span><span class="ui-step2"><button data-act="pax" data-v="kids|-1" aria-label="Fewer children">−</button><b style="min-width:14px;text-align:center">${S.kids}</b><button data-act="pax" data-v="kids|1" aria-label="More children">+</button></span></div>
-            <div class="ui-two">
-              <div><div class="ui-field-lbl">Departure Date</div><button class="ui-fieldbox" data-act="toast" data-v="Calendar picker opens here">${PM_ICON.calendar}<span style="font-size:12px;white-space:nowrap">${dShort(S.dep)}</span></button></div>
-              <div><div class="ui-field-lbl">Return Date</div><button class="ui-fieldbox" data-act="toast" data-v="Calendar picker opens here">${PM_ICON.calendar}<span style="font-size:12px;white-space:nowrap">${dShort(S.ret)}</span></button></div>
-            </div>
-            <div class="ui-field-lbl">Class</div>
-            <button class="ui-fieldbox" data-act="cls">${PM_ICON.seat}${S.cls}<span class="ui-caret">${PM_ICON.caret}</span></button>
-            <button class="ui-btn" style="margin:18px auto 0;width:60%;padding:11px" data-act="search">Search</button>
-          </div>
-        </div>${nav('home')}` },
-
-      results:{ label:'Search results', render:S=>`
-        <div class="ui-map"></div>
-        <div class="ui-pad" style="position:relative">${top('Search Result','home')}
-          <div class="ui-mute ui-small" style="margin:-6px 0 14px">${code(S.from)} → ${code(S.to)} · ${dShort(S.dep)} · ${pax(S)} passenger${pax(S)>1?'s':''} · ${S.cls.replace(' Class','')}</div>
-          ${FLIGHTS.map(f=>`<button class="ui-ticket" data-act="pick" data-v="${f.id}">
-              ${badge(f)}<div class="ui-center ui-acc" style="font-size:10.5px;font-weight:600">${f.dur} · departs ${f.dep}</div>
-              ${route(S,f)}
-              <div class="ui-tfoot"><span class="ui-flex" style="gap:8px;font-size:12px">${PM_ICON.seat.replace('<svg','<svg width="17" height="17"')}${S.cls}</span><span class="ui-price">${pmMoney(fare(S,f))}</span></div>
-            </button>`).join('')}
-        </div>${nav('results')}` },
-
-      seats:{ label:'Choose seat', render:S=>{
-        const f=fl(S), rows=[...Array(13)].map((_,i)=>i+1);
-        const seat = id => `<button class="ui-seat ${TAKEN.has(id)?'ui-taken':S.seats.includes(id)?'ui-sel':''}" data-act="seat" data-v="${id}" ${TAKEN.has(id)?'disabled aria-disabled="true"':''} aria-label="Seat ${id}">${id}</button>`;
-        return `<div class="ui-pad" style="padding-bottom:150px">${top('Choose Seat','results')}
-          <div class="ui-mute ui-small" style="margin:-6px 0 14px">${f.air} · pick up to ${pax(S)} seat${pax(S)>1?'s':''}</div>
-          <div class="ui-seats">${rows.map(r=>['A','B','C'].map(c=>seat(c+r)).join('')+'<span></span>'+['D','E','F'].map(c=>seat(c+r)).join('')).join('')}</div>
-          <div class="ui-legend"><span><i></i>Available</span><span><i style="background:var(--ui-acc);border-color:var(--ui-acc)"></i>Selected</span><span><i style="background:#9CA3AF;border-color:#9CA3AF"></i>Unavailable</span></div>
-        </div>
-        <div class="ui-bottom">
-          <div class="ui-between" style="margin-bottom:10px"><span class="ui-flex" style="gap:8px">${PM_ICON.seat.replace('<svg','<svg width="18" height="18"')}<span><span class="ui-small">${S.seats.length} Seat${S.seats.length===1?'':'s'} Selected</span><br><b>${S.seats.join(', ')||'—'}</b></span></span>
-            <span class="ui-acc" style="font-weight:800;font-size:16px">${pmMoney(fare(S,f)*S.seats.length)}</span></div>
-          <button class="ui-btn" style="width:60%;margin:0 auto;padding:11px" data-act="checkout">Checkout</button>
-        </div>`; } },
-
-      ticket:{ label:'Ticket detail', render:S=>{
-        const f=fl(S), seats=S.seats.length?S.seats:['B2','A3','A4'];
-        return `<div class="ui-pad" style="padding-bottom:110px">${top('Ticket Detail', S.booked?'home':'seats')}
-          <div class="ui-ticket" style="cursor:default">
-            ${badge(f)}<div class="ui-center ui-acc" style="font-size:10.5px;font-weight:600">${f.dur}</div>
-            ${route(S,f)}
-            <div class="ui-kv" style="border-top:1px dashed var(--ui-line)">
-              <div><small>From</small><b>${S.from}</b></div><div><small>To</small><b>${S.to}</b></div>
-              <div><small>Date</small><b>${dLong(S.dep)}</b></div><div><small>Time</small><b>${f.dep}</b></div>
-              <div><small>Class</small><b>${S.cls}</b></div><div><small>Airline</small><b>${f.air}</b></div>
-              <div><small>Seats</small><b>${seats.join(', ')}</b></div><div><small>Price</small><b>${pmMoney(fare(S,f)*seats.length)}</b></div>
-            </div>
-            <div class="ui-qr">${qr(seats.join('').length + f.price)}</div>
-          </div>
-        </div>
-        <div class="ui-bottom">${S.booked
-          ? `<button class="ui-btn ui-outline" data-act="toast" data-v="Ticket saved to your wallet">Add to wallet</button>`
-          : `<button class="ui-btn" style="width:60%;margin:0 auto;padding:11px" data-act="confirm">Confirm ticket</button>`}</div>`; } },
-
-      done:{ label:'Booking confirmed', render:S=>`
-        <div class="ui-pad ui-center ui-nobar"><div class="ui-check">${PM_ICON.check}</div>
-          <div class="ui-h1">You're all set!</div>
-          <p class="ui-mute" style="margin-top:6px">Booking ref <b style="color:var(--ui-ink);letter-spacing:.06em">${S.ref||'XK7P2Q'}</b></p>
-          <p class="ui-mute ui-small" style="margin:14px auto 0;max-width:230px;line-height:1.6">Your e-ticket for ${code(S.from)} → ${code(S.to)} was sent to your email. We'll remind you 24 hours before check-in.</p>
-        </div>
-        <div class="ui-bottom" style="display:grid;gap:8px"><button class="ui-btn" data-go="ticket">View ticket</button><button class="ui-btn ui-outline" data-act="again">Book another flight</button></div>` }
-    },
-    actions:{
-      toast:(S,api,v)=>api.toast(v),
-      city:(S,api,v)=>{
-        const other = v==='from'?S.to:S.from; let i=CITIES.findIndex(c=>c[0]===S[v]);
-        do{ i=(i+1)%CITIES.length; } while(CITIES[i][0]===other);
-        S[v]=CITIES[i][0]; api.refresh();
-      },
-      swap:(S,api)=>{ [S.from,S.to]=[S.to,S.from]; api.refresh(); },
-      pax:(S,api,v)=>{ const [k,d]=v.split('|'); const min=k==='adults'?1:0; S[k]=Math.max(min,Math.min(9,S[k]+Number(d))); if(S.seats.length>pax(S)) S.seats=S.seats.slice(0,pax(S)); api.refresh(); },
-      cls:(S,api)=>{ const i=CLASSES.findIndex(c=>c[0]===S.cls); S.cls=CLASSES[(i+1)%CLASSES.length][0]; api.refresh(); },
-      search:(S,api)=>api.go('results'),
-      pick:(S,api,v)=>{ if(S.flight!==v){ S.seats=[]; } S.flight=v; S.booked=false; api.go('seats'); },
-      seat:(S,api,v)=>{
-        if(TAKEN.has(v)) return;
-        if(S.seats.includes(v)) S.seats=S.seats.filter(x=>x!==v);
-        else if(S.seats.length>=pax(S)){ api.toast(`You have ${pax(S)} passenger${pax(S)>1?'s':''}. Unselect a seat first.`); return; }
-        else S.seats.push(v);
-        api.refresh();
-      },
-      checkout:(S,api)=>{ if(!S.seats.length){ api.toast('Pick at least one seat'); return; } S.booked=false; api.go('ticket'); },
-      confirm:(S,api)=>{ S.booked=true; S.ref=Math.random().toString(36).slice(2,8).toUpperCase(); api.go('done'); },
-      mytix:(S,api)=>{ if(S.booked||S.seats.length) api.go('ticket'); else api.toast('No tickets yet. Search a flight first'); },
-      again:(S,api)=>{ S.seats=[]; S.booked=false; api.go('home'); }
-    }
   };
 })();
 
