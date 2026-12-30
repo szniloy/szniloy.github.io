@@ -63,6 +63,7 @@ myapp: { type:'app', src:'resources/prototypes/myapp/index.html', name:'My App',
 **Built-in coded prototype**: `food` (`type:'prototype', prototype:'food'`).
 
 ### Notes
+- After changing a popup file (`project-demos-config.js`, `project-demos.js` or `project-demos.css`), change its `?v=` number in `index.html`, so returning visitors get the new version right away.
 - `src:''` keeps the popup hidden until the video or link is ready. The card then works like a normal card.
 - Book Store (`books`) and Video Streaming (`streaming`) are ready for videos: add `resources/videos/book-store.mp4` and `resources/videos/video-streaming.mp4`, then fill in their `src`.
 - To change a project card image, replace the file in `resources/images/` and keep the same name.

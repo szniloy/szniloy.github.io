@@ -273,7 +273,7 @@ function drawReply() { const r = $('#rq'); if (!r) return; const m = find(S.edit
 
 /* ---------- screen behaviour ---------- */
 function bindRail(list, open, canHold = 1) {
-  const el = $('#rail'); let g = null, px = null, py = 0, sx = 0, sy = 0, moved = 0; if (!el) return;
+  const el = $('#rail'); let g = null, px = null, py = 0, sx = 0, sy = 0, moved = 0; if (!el || !E) return;
   const pos = e => { const r = phone.getBoundingClientRect(), k = r.width / phone.offsetWidth || 1; return [(e.clientX - r.left) / k, (e.clientY - r.top) / k + (E?.scroll || 0)]; };
   const near = (x, y) => { let best = null; for (const [id, h] of list) h.p.forEach((q, i) => { const d = Math.hypot(q[0] - x, (q[1] - y) * .8); if (i > 2 && d < 36 && (!best || d < best.d)) best = { d, id, h, i }; }); if (!best) for (const [id, h] of list) { const q = h.p[h.n]; if (Math.abs(q[0] - x) < 36 && y > q[1] && y < q[1] + 74) best = { id, h, i: h.n }; } return best; };
   let tm; const done = ok => { clearTimeout(tm); if (!g) return; const o = g; g = null; o.h.grab = null; E?.kick(3); if (ok && open) open(o.id); else pluck(note(o.id), .1); };
@@ -405,7 +405,17 @@ function render(quiet) {
   if (v.scene) stage(); else { labels = null; if (E) E.paused = true; $('#c').style.visibility = 'hidden'; }
   ui.innerHTML = `<div class="scr ${quiet ? '' : 'enter'} ${v.cls || ''}">${v.html()}</div>`; bar2.set(v.extra ? S.at : null);
   const cd = $('.card'); if (cd) MID = (TOP + 30 + cd.offsetTop) / 2;
-  v.on?.(); S.sheet && shut(); tell(); E?.kick(2);
+  v.on?.(); if (!E) flat(); S.sheet && shut(); tell(); E?.kick(2);
+}
+// browsers without 3D graphics get a still picture of the cords instead of an empty wall
+const FLAT = { home: { maya: [48, 370], lisbon: [120, 346], mum: [192, 299], theo: [271, 321], jonah: [344, 266] }, welcome: {} };
+function flat() {
+  const k = W() / 390, f = FLAT[S.at], ok = f && (S.wall?.k || 'rosa') === 'rosa' && !S.wall?.p, up = (TOP - 58) * k;
+  Object.assign(phone.style, { backgroundImage: ok ? `url(img/flat-${S.at}.webp)` : '', backgroundSize: '100% auto', backgroundRepeat: 'no-repeat', backgroundPosition: `0 ${up}px` });
+  if (!ok || S.at !== 'home') return;
+  $$('.rl').forEach(b => { const p = f[b.dataset.l]; b.style.transform = p ? `translate(${p[0] * k}px,${p[1] * k + up + 22}px)` : ''; b.hidden = !p; });
+  $('#rail').insertAdjacentHTML('beforeend', Object.keys(f).filter(id => RAIL.includes(id)).map(id => `<button data-a="open:${id}" aria-hidden="true" tabindex="-1" style="position:absolute;left:${(f[id][0] - 34) * k}px;top:${TOP + 60}px;width:${68 * k}px;height:${(f[id][1] - 118) * k + 20}px"></button>`).join(''));
+  const h = $('#hint'); if (h) h.textContent = 'Tap a cord to open it.';
 }
 function go(at, arg = null, how) { if (!VIEW[at]) return; stopPlay(); S.rec = 0; if (S.at && how !== 'swap' && !(S.at === at && S.arg === arg)) S.stack.push([S.at, S.arg]); S.at = at; S.arg = arg; S.reply = S.edit = null; render(); }
 function back() { const p = S.stack.pop() || ['home', null]; stopPlay(); S.rec = 0; S.at = p[0]; S.arg = p[1]; S.reply = S.edit = null; if (S.at === 'catchup') S.cuDone = 1; render(); }

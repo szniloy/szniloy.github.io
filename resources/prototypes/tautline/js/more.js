@@ -20,7 +20,7 @@ export function more(c) {
   /* ---------- a call comes in: pull the cord to answer ---------- */
   VIEW.incoming = {
     scene: 'incoming', html: () => `<div class="rail still" id="rail" style="position:absolute;inset:0"></div><div class="inc wallt"><h1 class="title" style="font-size:32px">${esc(who(S.arg).name)}</h1><p class="b">is calling</p></div><div style="flex:1;pointer-events:none"></div><p class="b wallt" style="text-align:center;padding-bottom:14px;pointer-events:none">Pull the cord to answer</p><div class="inb still">${btn('decline', 'Not now')}${btn('answer', 'Answer', 'p')}</div>`,
-    on: () => { const id = S.arg, h = c.hangs[id + 'in3']; bindRail([[id, h]], () => ACT.answer(), 0); clearInterval(S.ring); let n = 0; const ring = () => { if (S.at !== 'incoming') return clearInterval(S.ring); n++; [0, 160].forEach(d => setTimeout(() => S.at === 'incoming' && pluck(note(id) * (d ? 1.25 : 1), .1), d)); buzz([60, 80, 60]); if (!h.grab) h.push(9, n % 2 ? 5 : -5); E()?.kick(3); if (n > 16) ACT.decline(); }; ring(); S.ring = setInterval(ring, 1700); },
+    on: () => { const id = S.arg, h = c.hangs[id + 'in3']; bindRail([[id, h]], () => ACT.answer(), 0); clearInterval(S.ring); let n = 0; const ring = () => { if (S.at !== 'incoming') return clearInterval(S.ring); n++; [0, 160].forEach(d => setTimeout(() => S.at === 'incoming' && pluck(note(id) * (d ? 1.25 : 1), .1), d)); buzz([60, 80, 60]); if (h && !h.grab) h.push(9, n % 2 ? 5 : -5); E()?.kick(3); if (n > 16) ACT.decline(); }; ring(); S.ring = setInterval(ring, 1700); },
   };
   scene.incoming = id => { const h = hang(id + 'in', 1, 3, TOP() - 26, HH() * .47); return [[{ id, design: design(id), R: 18, toggle: 34, sim: h, at: h.at, live: true }], { rod: TOP() - 26 }]; };
 
