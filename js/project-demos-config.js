@@ -67,7 +67,7 @@ const PROJECT_DEMOS = {
     name:'Daylong', tagline:'Live a day in a home <em>before you buy it.</em>',
     about:'A 3D real estate app for home buyers. Turn the home with your finger, drag the sun to change the time, hear how loud each room gets, place your own sofa, then book a visit, make an offer and follow it to the keys. It is a demo, so nothing you type is sent and no money moves.',
     logo:'🏡', accent:'#8FC0EA', meta:['71 screens'],
-    repo:''                                     // ← add the GitHub link here
+    repo:'https://github.com/szniloy/daylong-real-estate-app'
   },
   streaming: {
     type:'video', src:'',                       // ← add e.g. 'resources/videos/video-streaming.mp4'
