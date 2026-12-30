@@ -30,10 +30,10 @@
           },
           Tip: in Figma set the prototype device to "None" so it fills the phone.
 
-        FULL WEB APP (like Rondo and Daylong: its own folder in resources/prototypes/):
+        FULL WEB APP (like Rondo, Tautline and Daylong: its own folder in resources/prototypes/):
           myapp: { type:'app', src:'resources/prototypes/myapp/index.html', name:'...', ... }
 
-        BUILT-IN CODED PROTOTYPE (already made: 'food', 'chat'):
+        BUILT-IN CODED PROTOTYPE (already made: 'food'):
           myapp: { type:'prototype', prototype:'food', name:'...', ... }
 
      3. Leave src:'' to hide the popup until the video/link is ready.
@@ -49,11 +49,12 @@ const PROJECT_DEMOS = {
     logo:'🛎️', accent:'#F5C94A', meta:['Version 2','32 screens'],
     repo:'https://github.com/szniloy/rondo-food-app-v2'
   },
-  chat: {
-    type:'prototype', prototype:'chat',
-    name:'Chats App', tagline:'Communicate with <em>family and friends.</em>',
-    about:'Open a conversation and type a real message: it sends, shows a typing indicator and gets a reply. Groups, search and settings all work too.',
-    logo:'💬', accent:'#36B864', repo:'https://github.com/szniloy/app_chat'
+  tautline: {
+    type:'app', src:'resources/prototypes/tautline/index.html', bg:'#E2738F',
+    name:'Tautline', tagline:'Every chat <em>is a cord.</em>',
+    about:'A 3D chat app for the people you talk to most. Your closest five hang at the top as cords, and a knot means something is unread. Pull a cord to open the chat, send a voice note, start a group, make a call, then design your own cord and wall. It is a demo, so the people are made up and nothing you type is sent.',
+    logo:'<svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="#FFF4E8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v7a7 7 0 0 0 14 0V4M12 18v3"/></svg>', accent:'#E2738F', meta:['87 screens'],
+    repo:'https://github.com/szniloy/app_chat'   // ← change to the Tautline repo when its code is uploaded
   },
   books: {
     type:'video', src:'',// ← add e.g. 'resources/videos/book-store.mp4'
