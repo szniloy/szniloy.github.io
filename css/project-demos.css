@@ -124,6 +124,14 @@
   font-family:var(--font-body); font-size:13px; line-height:1.4;
   isolation:isolate;
 }
+/* the phone turns sideways while a film plays */
+.pm-sbar, .pm-homebar{ transition:opacity .3s; }
+.pm-phone{ transition:transform .8s cubic-bezier(.22,.9,.28,1); }
+.pm-intro{ transition:opacity .35s; }
+.pm-turned .pm-intro{ opacity:0; pointer-events:none; }
+.pm-turned .pm-phone-wrap{ position:relative; z-index:4; }
+.pm-film .pm-sbar, .pm-film .pm-homebar{ opacity:0; }
+@media (prefers-reduced-motion:reduce){ .pm-phone{ transition:none; } }
 .pm-island{ position:absolute; top:10px; left:50%; transform:translateX(-50%); width:90px; height:26px; border-radius:20px; background:#000; z-index:20; pointer-events:none; }
 .pm-sbar{
   position:absolute; top:0; left:0; right:0; height:46px; z-index:19; pointer-events:none;

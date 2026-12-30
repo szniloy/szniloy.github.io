@@ -6,6 +6,7 @@
     <image:image><image:loc>https://szniloy.github.io/resources/brand/og-cover.jpg</image:loc></image:image>
     <image:image><image:loc>https://szniloy.github.io/resources/images/tautline-app.jpg</image:loc></image:image>
     <image:image><image:loc>https://szniloy.github.io/resources/images/daylong-app.jpg</image:loc></image:image>
+    <image:image><image:loc>https://szniloy.github.io/resources/images/filmglade-app.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://szniloy.github.io/resources/prototypes/daylong/</loc>
@@ -13,6 +14,10 @@
   </url>
   <url>
     <loc>https://szniloy.github.io/resources/prototypes/tautline/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://szniloy.github.io/resources/prototypes/filmglade/</loc>
     <lastmod>2026-12-31</lastmod>
   </url>
 </urlset>

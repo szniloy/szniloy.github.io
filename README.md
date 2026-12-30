@@ -24,7 +24,8 @@ szniloy.github.io/
         ├── food-app/                Photos used inside the Food App prototype
         ├── rondo/                   Rondo restaurant app
         ├── tautline/                Tautline 3D chat app
-        └── daylong/                 Daylong 3D real estate app
+        ├── daylong/                 Daylong 3D real estate app
+        └── filmglade/               Filmglade 3D movie streaming app
 ```
 
 ## Project demos (popup prototype / video)
@@ -55,7 +56,7 @@ myapp: {
 myapp: { type:'embed', src:'https://www.figma.com/proto/....', name:'My App', tagline:'...', about:'...', logo:'🚀', accent:'#7C6CFF', repo:'...' },
 ```
 
-**Full web app** (its own folder with its own screens, like Rondo, Tautline and Daylong):
+**Full web app** (its own folder with its own screens, like Rondo, Tautline, Daylong and Filmglade):
 ```js
 myapp: { type:'app', src:'resources/prototypes/myapp/index.html', name:'My App', tagline:'...', about:'...', logo:'🚀', accent:'#7C6CFF', repo:'...' },
 ```
@@ -65,5 +66,6 @@ myapp: { type:'app', src:'resources/prototypes/myapp/index.html', name:'My App',
 ### Notes
 - After changing a popup file (`project-demos-config.js`, `project-demos.js` or `project-demos.css`), change its `?v=` number in `index.html`, so returning visitors get the new version right away.
 - `src:''` keeps the popup hidden until the video or link is ready. The card then works like a normal card.
-- Book Store (`books`) and Video Streaming (`streaming`) are ready for videos: add `resources/videos/book-store.mp4` and `resources/videos/video-streaming.mp4`, then fill in their `src`.
+- Book Store (`books`) is ready for a video: add `resources/videos/book-store.mp4`, then fill in its `src`.
+- A web app can send `{pmApp:1, turn:true}` to turn the phone sideways (Filmglade does this when a film plays).
 - To change a project card image, replace the file in `resources/images/` and keep the same name.

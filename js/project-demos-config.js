@@ -30,7 +30,7 @@
           },
           Tip: in Figma set the prototype device to "None" so it fills the phone.
 
-        FULL WEB APP (like Rondo, Tautline and Daylong: its own folder in resources/prototypes/):
+        FULL WEB APP (like Rondo, Tautline, Daylong and Filmglade: its own folder in resources/prototypes/):
           myapp: { type:'app', src:'resources/prototypes/myapp/index.html', name:'...', ... }
 
         BUILT-IN CODED PROTOTYPE (already made: 'food'):
@@ -70,12 +70,12 @@ const PROJECT_DEMOS = {
     logo:'🏡', accent:'#8FC0EA', meta:['71 screens'],
     repo:'https://github.com/szniloy/daylong-real-estate-app'
   },
-  streaming: {
-    type:'video', src:'',                       // ← add e.g. 'resources/videos/video-streaming.mp4'
-    name:'Video Streaming', tagline:'Premium movies. <em>On your phone.</em>',
-    about:'Home feed, movie details, episodes and the player, recorded on a real device.',
-    logo:'🎬', accent:'#E50914', repo:'',
-    chapters:[['Home feed',0],['Movie details',9],['Episodes',18]]
+  filmglade: {
+    type:'app', src:'resources/prototypes/filmglade/index.html', bg:'#0B2226',
+    name:'Filmglade', tagline:'Don\'t scroll for a film. <em>Step inside one.</em>',
+    about:'A 3D streaming app for movies and web series. Every title is a live 3D world, not a flat thumbnail. Swipe to travel between them, pick an episode without leaving the player, save a seat for a friend in a 3D cinema, or tell it when you want to be asleep. It is a demo, so the films are made up, no money moves and nothing you type is sent.',
+    logo:'<svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="#0B2226" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11a8 8 0 0 1 16 0v9"/><path d="M10 10.500v6l5-3z" fill="#0B2226"/></svg>', accent:'#7FD1CC', meta:['37 screens'],
+    repo:''   // ← add the Filmglade repo when its code is uploaded
   },
   coffee: {
     type:'video', src:'resources/videos/stampuccino-app.mp4',

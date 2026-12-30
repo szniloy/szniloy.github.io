@@ -523,6 +523,18 @@ PROTOTYPES.food = (() => {
       <div class="pm-pf"><span><kbd>←</kbd> <kbd>→</kbd> step through screens</span><span><kbd>R</kbd> restart</span><span><kbd>Esc</kbd> close</span></div>`;
     screen.querySelector('.pm-iframe').addEventListener('load', ()=>askApp({hello:1}));
   }
+  /* a film plays sideways: turn the whole phone, like a real hand would (wide screens only) */
+  let turned = false;
+  function turnPhone(on){
+    const p = phoneWrap.querySelector('.pm-phone'), k0 = parseFloat(phoneWrap.style.getPropertyValue('--pm-s')) || 1;
+    if(!on || window.innerWidth <= 1020){ if(turned){ turned = false; modal.classList.remove('pm-turned'); p.style.transform = `translate(0px,0px) rotate(0deg) scale(${k0})`; setTimeout(()=>{ if(!turned) p.style.transform = ''; }, 850); } return; }
+    const left = 28, right = panel.offsetLeft - 28, k = Math.min(1.5, (right - left)/620, (modal.clientHeight - 60)/300);
+    const cx = (left + right)/2 - phoneWrap.offsetLeft, cy = modal.clientHeight/2 - phoneWrap.offsetTop;
+    if(!turned){ p.style.transform = `translate(0px,0px) rotate(0deg) scale(${k0})`; p.getBoundingClientRect(); }
+    turned = true; modal.classList.add('pm-turned');
+    p.style.transform = `translate(${cx - 310*k}px,${cy + 150*k}px) rotate(-90deg) scale(${k})`;
+  }
+  window.addEventListener('resize', ()=>{ if(turned) turnPhone(true); });
   function appKey(key){
     if(!webApp) return false;
     const i = webApp.ids.indexOf(webApp.cur), n = webApp.ids.length;
@@ -540,6 +552,7 @@ PROTOTYPES.food = (() => {
       webApp.ids = m.flows.flatMap(([,l])=>l.map(x=>x[0]));
       panel.querySelector('.pm-list').innerHTML = m.flows.map(([name,l])=>`<div class="pm-flow">${pmEsc(name)}</div><div class="pm-items">${l.map(([id,label])=>`<button class="pm-it" data-app="${pmEsc(id)}"><em>${String(webApp.ids.indexOf(id)+1).padStart(2,'0')}</em>${pmEsc(label)}</button>`).join('')}</div>`).join('');
     }
+    if(m.turn !== undefined){ modal.classList.toggle('pm-film', !!m.turn); turnPhone(m.turn); }
     if(m.at !== undefined){
       if(webApp.ids.includes(m.at)) webApp.cur = m.at;
       screen.querySelectorAll('.pm-sbar,.pm-homebar').forEach(x=>x.classList.toggle('pm-light', !!m.dark));
@@ -555,7 +568,7 @@ PROTOTYPES.food = (() => {
 
   /* ---------- open / close ---------- */
   function open(d, card){
-    webApp = null; demo = d; lastFocus = card || document.activeElement;
+    modal.classList.remove('pm-film'); turnPhone(false); webApp = null; demo = d; lastFocus = card || document.activeElement;
     modal.style.setProperty('--pm-accent', d.accent || '#00E5FF');
     buildIntro(d, card);
     if(d.type==='prototype') openPrototype(d);
@@ -570,7 +583,7 @@ PROTOTYPES.food = (() => {
   }
   function close(){
     if(!overlay.classList.contains('pm-show')) return;
-    clearTimers(); clearTimeout(toastT);
+    clearTimers(); clearTimeout(toastT); turnPhone(false);
     overlay.classList.remove('pm-in'); overlay.setAttribute('aria-hidden','true');
     document.documentElement.style.overflow=''; document.body.style.overflow='';
     const v = document.getElementById('pmVideo'); if(v){ v.pause(); }
