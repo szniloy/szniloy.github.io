@@ -75,4 +75,7 @@ const ext = ch => { const xs = LETTERS[ch].flatMap(c => c[1].map(p => p[0])); re
   $('word').innerHTML = out; $('word').setAttribute('viewBox', `0 -4 ${o - gap} 228`);
 }
 $('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText('mdniloy.dev@gmail.com'); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Select and copy'; } setTimeout(() => $('copy').textContent = 'Copy', 1800); });
+
+/* the copyright year moves on by itself, starting from 2027 */
+$('year').textContent = Math.max(2027, new Date().getFullYear());
 }
