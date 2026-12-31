@@ -1,12 +1,13 @@
 /* =====================================================================
    PROJECT DEMOS — SETTINGS (the only file you need to edit)
 
-   Click a project card to open a popup with a live
-   prototype, a video walkthrough, or a Figma / web prototype.
+   "Try the app" opens a popup with a live prototype,
+   a video walkthrough, or a Figma prototype.
 
    ► HOW TO ADD A DEMO TO ANY PROJECT (current or future)
-     1. In the PROJECTS section, give the card a key:
-          <div class="proj-card reveal" data-demo="myapp" style="...">
+     1. In js/page.js, add the project to the `apps` list with demo:'myapp', and in
+        index.html add this inside <div hidden id="cards">:
+          <div class="proj-card" data-demo="myapp"><div class="proj-stack"><span>KMP</span></div></div>
      2. Add an entry with the SAME key to PROJECT_DEMOS below.
         Pick ONE type:
 
@@ -33,11 +34,8 @@
         FULL WEB APP (like Rondo, Tautline, Daylong and Filmglade: its own folder in resources/prototypes/):
           myapp: { type:'app', src:'resources/prototypes/myapp/index.html', name:'...', ... }
 
-        BUILT-IN CODED PROTOTYPE (already made: 'food'):
-          myapp: { type:'prototype', prototype:'food', name:'...', ... }
-
      3. Leave src:'' to hide the popup until the video/link is ready.
-        The card then behaves exactly like a normal card.
+        Then leave out demo:'myapp' in js/page.js too.
    ===================================================================== */
 const BOOK_CALL_URL = 'https://cal.com/mdniloydev/15min';
 

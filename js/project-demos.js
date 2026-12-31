@@ -1,5 +1,5 @@
 /* =====================================================================
-   PROJECT DEMOS — popup engine + built-in prototype (food)
+   PROJECT DEMOS — popup engine
    Settings live in project-demos-config.js. No need to edit this file.
    ===================================================================== */
 /* ===================== ICONS (used inside the prototypes) ===================== */
@@ -41,276 +41,6 @@ const pmNowTime = () => new Date().toLocaleTimeString([], {hour:'2-digit', minut
    actions{ name(S,api,value,el) }, forms{ name(S,api,formEl) }
    ============================================================================ */
 const PROTOTYPES = {};
-
-/* ---------------------------------- FOOD ---------------------------------- */
-PROTOTYPES.food = (() => {
-  const IMG_DIR = 'resources/prototypes/food-app/'; // photos used inside this prototype
-  const MENU = [
-    {id:'pizza',  name:'Margarita Pizza', cat:'Pizza',    rate:4.5, time:'25-30 min', price:5.99,  img:'pizza',
-     desc:'Margherita pizza with a simple combination of the Italian classics: tomato sauce, fresh mozzarella and basil on a stone-baked crust.',
-     ing:['Dough','Cheese','Tomato sauce','Chicken','Black pepper']},
-    {id:'burger', name:'Chicken Burger',  cat:'Burger',   rate:4.5, time:'30 min',    price:7.49,  img:'burger',
-     desc:'Double grilled chicken patty, melted cheddar, pickles, fresh lettuce and house sauce in a toasted brioche bun.',
-     ing:['Brioche bun','Chicken patty','Cheddar','Pickles','House sauce']},
-    {id:'hotdog', name:'Hot Dog',         cat:'Hot Dog',  rate:4.5, time:'25 min',    price:5.99,  img:'hotdog',
-     desc:'Smoky grilled sausage in a soft bun, topped with caramelised onions, mustard and crispy shallots.',
-     ing:['Soft bun','Beef sausage','Onions','Mustard','Shallots']},
-    {id:'chicken',name:'BBQ Chicken',     cat:'Chicken',  rate:4.5, time:'20 min',    price:10.99, img:'chicken',
-     desc:'Half chicken slow-roasted and glazed with smoky BBQ sauce, served with fries.',
-     ing:['Half chicken','BBQ glaze','Garlic','Paprika','Fries']},
-    {id:'sea',    name:'Seafood Platter', cat:'Sea Food', rate:4.6, time:'35 min',    price:12.99, img:'sea',
-     desc:'Grilled prawns, calamari and fish fillet with herbs, lemon butter and a fresh side salad.',
-     ing:['Prawns','Calamari','Fish fillet','Lemon butter','Herbs']}
-  ];
-  const CATS = [['Burger','c_burger'],['Pizza','c_pizza'],['Sea Food','c_sea'],['Hot Dog','c_hotdog'],['Chicken','c_chicken']];
-  const SIZES = [['Small',0],['Medium',1.5],['Large',3]];
-  const find = id => MENU.find(m => m.id === id) || MENU[0];
-  const img = (k, alt='') => `<img src="${IMG_DIR}${k}.jpg" alt="${pmEsc(alt)}">`;
-  const count = S => Object.values(S.cart).reduce((a,c)=>a+c.q,0);
-  const sub = S => Object.values(S.cart).reduce((a,c)=>a+c.q*c.p,0);
-  const DELIVERY = 1.99;
-
-  const tabbar = on => `<div class="ui-tabbar">
-      ${[['home','home','Home'],['category','compass','Explore'],['cart','bag','Cart'],['tracking','user','Orders']].map(([id,ic,l]) =>
-        `<button class="ui-tab ${on===id?'ui-on':''}" data-go="${id}">${PM_ICON[ic]}${on===id?l:''}</button>`).join('')}
-    </div>`;
-  const top = (title, back='home', right='') => `<div class="ui-top"><button class="ui-back" data-go="${back}" aria-label="Back">${PM_ICON.back}</button><div class="ui-title ui-grow">${title}</div>${right}</div>`;
-
-  return {
-    theme:{bg:'#000', card:'#141414', card2:'#1E1E1E', ink:'#fff', mute:'#9A9A9A', acc:'#2ECC71', line:'#232323', onAcc:'#04140A'},
-    light:true,
-    start:'splash',
-    views:[['Customer','home'],['Restaurant','dash',['dash','order']]],
-    flows:[
-      {name:'Start', screens:['splash']},
-      {name:'Browse', screens:['home','category','detail','reviews']},
-      {name:'Order', screens:['cart','checkout','placed','tracking']},
-      {name:'Restaurant', screens:['dash','order']}
-    ],
-    init(){
-      return { cat:'All', item:'pizza', size:'Medium', qty:1, cart:{}, fav:{}, when:'Now', pay:'card',
-        track:0, orderNo:4800 + Math.floor(Math.random()*190), hasOrder:false,
-        dashTab:'new', openOrder:2041,
-        orders:[
-          {id:2041, name:'Robert Fox',    items:['2× Chicken Burger','1× Hot Dog'], total:20.97, st:'new'},
-          {id:2040, name:'Kristin Watson',items:['1× Margarita Pizza (Large)'],     total:8.99,  st:'new'},
-          {id:2038, name:'Cody Fisher',   items:['1× BBQ Chicken'],                 total:10.99, st:'prep'},
-          {id:2036, name:'Esther Howard', items:['2× Seafood Platter'],             total:25.98, st:'ready'}
-        ] };
-    },
-    screens:{
-      splash:{ label:'Splash', render:()=>`
-        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(80% 60% at 50% 100%,#1f7a45 0%,#04130a 55%,#000 100%)">
-          <div style="width:74px;height:74px;border-radius:22px;background:var(--ui-acc);display:flex;align-items:center;justify-content:center;font-size:36px;animation:uiPop .6s cubic-bezier(.2,1.6,.4,1)">🍕</div>
-          <div style="font-family:var(--font-display);font-size:34px;font-weight:700;margin-top:18px;letter-spacing:-.02em">Food App</div>
-          <div class="ui-mute" style="margin-top:4px">Enjoy your food</div>
-        </div>`,
-        enter:(S,api)=>api.later(()=>api.go('home'),1700) },
-
-      home:{ label:'Home', render:S=>`
-        <div class="ui-pad">
-          <div class="ui-between">
-            <div class="ui-flex" style="min-width:0;flex:1"><div class="ui-av" style="background:#3b3b3b;width:38px;height:38px">JC</div>
-              <div style="min-width:0"><b style="font-size:13.5px">Jane Cooper</b><div class="ui-mute ui-small ui-ell">4517 Washington Ave. Manchester</div></div></div>
-            <div class="ui-flex" style="gap:8px">
-              <button class="ui-iconbtn ui-white" data-go="cart" aria-label="Cart">${PM_ICON.cart}${count(S)?`<span class="ui-dotcount">${count(S)}</span>`:''}</button>
-              <button class="ui-iconbtn ui-white" data-act="toast" data-v="No new notifications" aria-label="Notifications">${PM_ICON.bell}</button>
-            </div>
-          </div>
-          <div class="ui-between" style="margin:18px 0 8px"><span></span><button class="ui-link" data-act="cat" data-v="All">See All</button></div>
-          <button data-act="cat" data-v="Pizza" style="display:block;width:100%">${img('banner','Big pizza sale').replace('<img','<img class="ui-banner"')}</button>
-          <div class="ui-dots"><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="ui-between ui-sec"><span class="ui-h2">Categories</span><button class="ui-link" data-act="cat" data-v="All">See All</button></div>
-          <div class="ui-cats">${CATS.map(([c,k])=>`<button class="ui-cat" data-act="cat" data-v="${c}">${img(k,c)}${c}</button>`).join('')}</div>
-          <div class="ui-between ui-sec"><span class="ui-h2">Popular Foods</span><button class="ui-link" data-act="cat" data-v="All">See All</button></div>
-          <div class="ui-fgrid">${MENU.slice(0,4).map(m=>`
-            <button class="ui-food" data-act="item" data-v="${m.id}">
-              <div class="ui-img">${img(m.img,m.name)}<span class="ui-rate">${PM_ICON.star}${m.rate}</span></div>
-              <b>${m.name}</b><div class="ui-mute" style="font-size:10.5px">${m.cat}</div>
-              <div class="ui-small" style="margin-top:6px">${m.time}</div><div class="ui-acc ui-small" style="font-weight:600">${pmMoney(m.price)}</div>
-            </button>`).join('')}</div>
-        </div>${tabbar('home')}` },
-
-      category:{ label:'Categories', render:S=>{
-        const list = MENU.filter(m => S.cat==='All' || m.cat===S.cat);
-        return `<div class="ui-pad">${top('Categories')}
-          <div class="ui-chips">${['All',...CATS.map(c=>c[0])].map(c=>`<button class="ui-chip ${S.cat===c?'ui-on':''}" data-act="setcat" data-v="${c}">${c}</button>`).join('')}</div>
-          ${list.map(m=>`<div class="ui-row">
-              <button data-act="item" data-v="${m.id}" style="flex-shrink:0">${img(m.img,m.name)}</button>
-              <button class="ui-grow" data-act="item" data-v="${m.id}" style="text-align:left">
-                <b>${m.name}</b><div class="ui-mute" style="font-size:10.5px">${m.cat}</div>
-                <div class="ui-small" style="margin-top:4px">${m.time}</div><div class="ui-acc ui-small" style="font-weight:600">${pmMoney(m.price)}</div>
-              </button>
-              <button class="ui-plus" data-act="quick" data-v="${m.id}" aria-label="Add ${m.name}">${PM_ICON.plus}</button>
-            </div>`).join('')}
-        </div>${tabbar('category')}`; } },
-
-      detail:{ label:'Food details', render:S=>{
-        const m = find(S.item), extra = SIZES.find(s=>s[0]===S.size)[1], each = m.price+extra;
-        return `<div class="ui-pad" style="padding-top:0;padding-bottom:100px">
-          <div class="ui-hero">${img(m.img,m.name)}
-            <button class="ui-back" data-go="home" aria-label="Back">${PM_ICON.back}</button>
-            <button class="ui-fav ${S.fav[m.id]?'ui-on':''}" data-act="fav" data-v="${m.id}" aria-label="Favourite">${S.fav[m.id]?PM_ICON.heartFill:PM_ICON.heart}</button>
-          </div>
-          <div class="ui-between" style="margin-top:6px;align-items:flex-start">
-            <div><div class="ui-h1">${m.name}</div><div class="ui-mute">${m.cat}</div></div>
-            <div class="ui-acc" style="font-size:18px;font-weight:800">${pmMoney(each)}</div>
-          </div>
-          <button class="ui-flex" data-go="reviews" style="gap:6px;margin-top:8px">${pmStars(m.rate)}<span class="ui-small">${m.rate}</span><span class="ui-small ui-acc" style="font-weight:600">(100 reviews)</span></button>
-          <div class="ui-h2 ui-sec" style="margin-bottom:6px">Description</div>
-          <p class="ui-mute" style="font-size:12.5px;line-height:1.6">${m.desc}</p>
-          <div class="ui-h2 ui-sec" style="margin-bottom:6px">Ingredients</div>
-          <ol class="ui-ol">${m.ing.map(i=>`<li>${i}</li>`).join('')}</ol>
-          <div class="ui-h2 ui-sec">Size</div>
-          <div class="ui-sizes">${SIZES.map(([s,p])=>`<button class="${S.size===s?'ui-on':''}" data-act="size" data-v="${s}">${s}${p?` +$${p}`:''}</button>`).join('')}</div>
-          <div class="ui-between ui-sec"><span class="ui-h2">Quantity</span>
-            <div class="ui-qty"><button data-act="qty" data-v="-1" aria-label="Less">−</button><b>${S.qty}</b><button data-act="qty" data-v="1" aria-label="More">+</button></div></div>
-        </div>
-        <div class="ui-bottom"><button class="ui-btn" data-act="add">${PM_ICON.cart.replace('<svg','<svg width="17" height="17"')}Add to cart · ${pmMoney(each*S.qty)}</button></div>`; } },
-
-      reviews:{ label:'Reviews', render:S=>{
-        const m = find(S.item);
-        const R = [['Darrell Steward','DS','#6D5DFC',5,'Amazing! Crisp crust, fresh mozzarella and perfect sauce. Delicious!'],
-                   ['Kristin Watson','KW','#F59E0B',4,'Arrived hot and on time. Portion was generous, will order again.'],
-                   ['Cody Fisher','CF','#0EA5E9',5,'Best in town honestly. The live tracking is super accurate too.']];
-        return `<div class="ui-pad">${top('Reviews','detail')}
-          <div class="ui-card ui-flex" style="gap:16px"><div style="font-size:38px;font-weight:800;letter-spacing:-.03em">${m.rate}</div>
-            <div>${pmStars(m.rate)}<div class="ui-mute ui-small" style="margin-top:4px">Based on 100 reviews · ${m.name}</div></div></div>
-          ${R.map(([n,i,c,r,t])=>`<div class="ui-row" style="align-items:flex-start">
-              <div class="ui-av" style="background:${c}">${i}</div>
-              <div class="ui-grow"><div class="ui-between"><b>${n}</b>${pmStars(r)}</div><p class="ui-mute" style="font-size:12px;margin-top:4px">“${t}”</p></div>
-            </div>`).join('')}
-        </div>
-        <div class="ui-bottom"><button class="ui-btn" data-act="toast" data-v="Thanks! Your review form opens here">Write a review</button></div>`; } },
-
-      cart:{ label:'Cart', render:S=>{
-        const items = Object.entries(S.cart);
-        if(!items.length) return `<div class="ui-pad ui-center">${top('My Cart')}
-            <div style="width:90px;height:90px;margin:70px auto 18px;border-radius:50%;background:var(--ui-card2);display:flex;align-items:center;justify-content:center;color:var(--ui-acc)">${PM_ICON.bag.replace('<svg','<svg width="38" height="38"')}</div>
-            <div class="ui-h1">Your cart is empty</div><p class="ui-mute" style="margin-top:6px">Add something tasty to get started.</p>
-            <div style="margin-top:24px"><button class="ui-btn" data-go="home">Browse menu</button></div></div>${tabbar('cart')}`;
-        const s = sub(S);
-        return `<div class="ui-pad" style="padding-bottom:170px">${top('My Cart')}
-          ${items.map(([k,c])=>`<div class="ui-row">${img(c.img,c.name)}
-              <div class="ui-grow"><b>${c.name}</b><div class="ui-mute ui-small">${c.size}</div><div class="ui-acc ui-small" style="font-weight:600;margin-top:3px">${pmMoney(c.p)}</div></div>
-              <div class="ui-qty"><button data-act="cq" data-k="${k}" data-v="-1" aria-label="Less">−</button><b>${c.q}</b><button data-act="cq" data-k="${k}" data-v="1" aria-label="More">+</button></div>
-            </div>`).join('')}
-          <button class="ui-link" data-go="home" style="margin-top:14px;display:block">+ Add more items</button>
-          <div class="ui-sum"><div><span class="ui-mute">Subtotal</span><span>${pmMoney(s)}</span></div>
-            <div><span class="ui-mute">Delivery</span><span>${pmMoney(DELIVERY)}</span></div>
-            <div class="ui-total"><span>Total</span><span>${pmMoney(s+DELIVERY)}</span></div></div>
-        </div>
-        <div class="ui-bottom" style="bottom:78px;padding-bottom:12px"><button class="ui-btn" data-go="checkout">Checkout · ${pmMoney(s+DELIVERY)}</button></div>${tabbar('cart')}`; } },
-
-      checkout:{ label:'Checkout', render:S=>{
-        const s = sub(S), empty = !count(S);
-        return `<div class="ui-pad" style="padding-bottom:110px">${top('Checkout','cart')}
-          <div class="ui-h2" style="margin-bottom:8px">Deliver to</div>
-          <div class="ui-card ui-flex"><span class="ui-acc">${PM_ICON.pin.replace('<svg','<svg width="20" height="20"')}</span>
-            <div class="ui-grow"><b>Home</b><div class="ui-mute ui-small">4517 Washington Ave. Manchester</div></div><button class="ui-link" data-act="toast" data-v="Address picker opens here">Change</button></div>
-          <div class="ui-h2 ui-sec">Delivery time</div>
-          <div class="ui-sizes">${['Now','In 30 min','In 1 hr'].map(w=>`<button class="${S.when===w?'ui-on':''}" data-act="when" data-v="${w}">${w}</button>`).join('')}</div>
-          <div class="ui-h2 ui-sec" style="margin-bottom:0">Payment</div>
-          ${[['card','💳','Card','Visa •••• 4242'],['wallet','📱','Mobile wallet','bKash / Apple Pay / Google Pay'],['cash','💵','Cash on delivery','Pay the rider']].map(([k,e,t,d])=>`
-            <button class="ui-pick ${S.pay===k?'ui-on':''}" data-act="pay" data-v="${k}"><span style="font-size:20px">${e}</span><span><b style="display:block">${t}</b><span class="ui-mute ui-small">${d}</span></span><span class="ui-radio"></span></button>`).join('')}
-          <div class="ui-sum"><div><span class="ui-mute">${count(S)} item${count(S)===1?'':'s'}</span><span>${pmMoney(s)}</span></div>
-            <div><span class="ui-mute">Delivery</span><span>${pmMoney(empty?0:DELIVERY)}</span></div>
-            <div class="ui-total"><span>Total</span><span>${pmMoney(empty?0:s+DELIVERY)}</span></div></div>
-        </div>
-        <div class="ui-bottom"><button class="ui-btn" data-act="place">${empty?'Add items to order':'Place order · '+pmMoney(s+DELIVERY)}</button></div>`; } },
-
-      placed:{ label:'Order placed', render:S=>`
-        <div class="ui-pad ui-center ui-nobar"><div class="ui-check">${PM_ICON.check}</div>
-          <div class="ui-h1">Order placed!</div>
-          <p class="ui-mute" style="margin-top:6px">Order #${S.orderNo} · ${S.when==='Now'?'Arriving in about 25 min':'Scheduled '+S.when.toLowerCase()}</p>
-          <p class="ui-mute ui-small" style="margin:14px auto 0;max-width:220px;line-height:1.6">The restaurant just received your order. You'll get a notification at every step.</p>
-        </div>
-        <div class="ui-bottom" style="display:grid;gap:8px"><button class="ui-btn" data-go="tracking">Track order live</button><button class="ui-btn ui-outline" data-go="home">Back to home</button></div>` },
-
-      tracking:{ label:'Live tracking', render:S=>{
-        const steps = [['Order confirmed','The restaurant accepted your order'],['Preparing your food','The chef is on it'],['Out for delivery','Robert is on the way'],['Delivered','Enjoy your meal!']];
-        const C = 2*Math.PI*64, pct = S.track/3, eta = [25,18,8,0][S.track];
-        return `<div class="ui-pad">${top('Order #'+S.orderNo,'home','<span class="ui-pill ui-live">● LIVE</span>')}
-          <div class="ui-ring"><svg width="150" height="150"><circle cx="75" cy="75" r="64" fill="none" stroke="var(--ui-card2)" stroke-width="10"/>
-            <circle cx="75" cy="75" r="64" fill="none" stroke="var(--ui-acc)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" style="transition:stroke-dashoffset .9s"/></svg>
-            <div>${eta?`<b>${eta} min</b><span class="ui-mute ui-small">estimated</span>`:`<b>🎉</b><span class="ui-mute ui-small">delivered</span>`}</div></div>
-          <div class="ui-steps">${steps.map(([t,d],i)=>`<div class="ui-step ${i<S.track||S.track===3?'ui-done':i===S.track?'ui-now':''}"><div class="ui-c">${i<S.track||S.track===3?PM_ICON.check:''}</div><div><b>${t}</b><span class="ui-mute ui-small">${d}</span></div></div>`).join('')}</div>
-          ${S.track>=2?`<div class="ui-card ui-flex"><div class="ui-av" style="background:#3b3b3b">${PM_ICON.bike.replace('<svg','<svg width="20" height="20"')}</div><div class="ui-grow"><b>Robert Fox</b><div class="ui-mute ui-small">Your rider · Honda CB 150</div></div><button class="ui-plus" data-act="toast" data-v="Calling Robert…" aria-label="Call rider">${PM_ICON.phone}</button></div>`:''}
-        </div>${tabbar('tracking')}`; },
-        enter:(S,api)=>{ if(S.track<3) api.later(()=>{ S.track++; api.refresh(); }, 2600); } },
-
-      dash:{ label:'Kitchen dashboard', render:S=>{
-        const tabs = [['new','New'],['prep','Preparing'],['ready','Ready']];
-        const list = S.orders.filter(o=>o.st===S.dashTab);
-        return `<div class="ui-pad ui-nobar">
-          <div class="ui-between"><div><div class="ui-mute ui-small">Food App · Manchester</div><div class="ui-h2" style="font-size:18px">Kitchen dashboard</div></div><span class="ui-pill ui-ready">● OPEN</span></div>
-          <div class="ui-stats"><div><b>42</b><span class="ui-mute ui-small">Orders today</span></div><div><b>$684</b><span class="ui-mute ui-small">Revenue today</span></div>
-            <div><b>11m</b><span class="ui-mute ui-small">Avg prep time</span></div><div><b>4.8★</b><span class="ui-mute ui-small">Rating</span></div></div>
-          <div class="ui-chips" style="margin-top:16px">${tabs.map(([k,l])=>`<button class="ui-chip ${S.dashTab===k?'ui-on':''}" data-act="tab" data-v="${k}">${l} (${S.orders.filter(o=>o.st===k).length})</button>`).join('')}</div>
-          ${list.length ? list.map(o=>`<div class="ui-card" style="margin-bottom:10px">
-              <div class="ui-between"><b>#${o.id} · ${pmEsc(o.name)}</b><span class="ui-pill ui-${o.st}">${{new:'NEW',prep:'PREPARING',ready:'READY'}[o.st]}</span></div>
-              <div class="ui-mute ui-small" style="margin:5px 0 10px">${o.items.join(', ')}</div>
-              <div class="ui-between"><b>${pmMoney(o.total)}</b><span class="ui-flex" style="gap:6px">
-                <button class="ui-mini ui-soft" data-act="openord" data-v="${o.id}">Details</button>
-                ${o.st!=='ready'?`<button class="ui-mini" data-act="adv" data-v="${o.id}">${o.st==='new'?'Accept':'Mark ready'}</button>`:''}</span></div>
-            </div>`).join('') : `<p class="ui-mute ui-center" style="margin-top:40px">No orders here right now 🎉</p>`}
-        </div>`; } },
-
-      order:{ label:'Order detail', render:S=>{
-        const o = S.orders.find(x=>x.id===S.openOrder) || S.orders[0];
-        return `<div class="ui-pad" style="padding-bottom:110px">${top('Order #'+o.id,'dash',`<span class="ui-pill ui-${o.st}">${{new:'NEW',prep:'PREPARING',ready:'READY'}[o.st]}</span>`)}
-          <div class="ui-card ui-flex"><div class="ui-av" style="background:#3b3b3b">${pmEsc(o.name.split(' ').map(w=>w[0]).join('').slice(0,2))}</div>
-            <div class="ui-grow"><b>${pmEsc(o.name)}</b><div class="ui-mute ui-small">Delivery · paid online</div></div></div>
-          <div class="ui-h2 ui-sec">Items</div>
-          ${o.items.map(i=>`<div class="ui-row" style="padding:9px 0">${i}</div>`).join('')}
-          <div class="ui-h2 ui-sec">Note from customer</div><p class="ui-mute">Extra napkins please 🙏</p>
-          <div class="ui-sum"><div class="ui-total" style="border:0;padding:0"><span>Total</span><span>${pmMoney(o.total)}</span></div></div>
-        </div>
-        <div class="ui-bottom">${o.st!=='ready'
-          ? `<button class="ui-btn" data-act="adv" data-v="${o.id}" data-back="1">${o.st==='new'?'Accept order':'Mark as ready'}</button>`
-          : `<button class="ui-btn ui-outline" data-go="dash">Back to orders</button>`}</div>`; } }
-    },
-    actions:{
-      toast:(S,api,v)=>api.toast(v),
-      cat:(S,api,v)=>{ S.cat=v; api.go('category'); },
-      setcat:(S,api,v)=>{ S.cat=v; api.refresh(); },
-      item:(S,api,v)=>{ S.item=v; S.size='Medium'; S.qty=1; api.go('detail'); },
-      fav:(S,api,v)=>{ S.fav[v]=!S.fav[v]; api.refresh(); api.toast(S.fav[v]?'Saved to favourites':'Removed from favourites'); },
-      size:(S,api,v)=>{ S.size=v; api.refresh(); },
-      qty:(S,api,v)=>{ S.qty=Math.max(1,Math.min(20,S.qty+Number(v))); api.refresh(); },
-      add:(S,api)=>{
-        const m=find(S.item), extra=SIZES.find(s=>s[0]===S.size)[1], k=m.id+'|'+S.size;
-        S.cart[k]=S.cart[k]||{name:m.name, img:m.img, size:S.size, p:m.price+extra, q:0};
-        S.cart[k].q+=S.qty; api.go('home'); api.toast(`Added ${S.qty}× ${m.name}`);
-      },
-      quick:(S,api,v)=>{
-        const m=find(v), k=m.id+'|Medium';
-        S.cart[k]=S.cart[k]||{name:m.name, img:m.img, size:'Medium', p:m.price+1.5, q:0};
-        S.cart[k].q+=1; api.toast(`Added ${m.name}`);
-      },
-      cq:(S,api,v,el)=>{ const c=S.cart[el.dataset.k]; if(!c) return; c.q+=Number(v); if(c.q<=0) delete S.cart[el.dataset.k]; api.refresh(); },
-      when:(S,api,v)=>{ S.when=v; api.refresh(); },
-      pay:(S,api,v)=>{ S.pay=v; api.refresh(); },
-      place:(S,api)=>{
-        if(!count(S)){ api.go('home'); api.toast('Your cart is empty'); return; }
-        const items = Object.values(S.cart).map(c=>`${c.q}× ${c.name}${c.size!=='Medium'?` (${c.size})`:''}`);
-        S.orderNo = S.orderNo + 1;
-        S.orders = S.orders.filter(o=>!o.mine);
-        S.orders.unshift({id:S.orderNo, name:'Jane Cooper', items, total:sub(S)+DELIVERY, st:'new', mine:true});
-        S.cart={}; S.track=0; S.hasOrder=true; api.go('placed');
-      },
-      tab:(S,api,v)=>{ S.dashTab=v; api.refresh(); },
-      openord:(S,api,v)=>{ S.openOrder=Number(v); api.go('order'); },
-      adv:(S,api,v,el)=>{
-        const o=S.orders.find(x=>x.id===Number(v)); if(!o) return;
-        o.st = o.st==='new' ? 'prep' : 'ready';
-        if(o.mine) S.track = Math.max(S.track, o.st==='prep'?1:2);
-        api.toast(o.st==='prep'?'Order accepted · customer notified':'Marked ready · rider assigned');
-        if(el.dataset.back) api.go('dash'); else api.refresh();
-      }
-    }
-  };
-})();
 
 /* ============================================================================
    POPUP ENGINE (no need to edit below this line)
@@ -506,7 +236,7 @@ PROTOTYPES.food = (() => {
      The app lives in its own folder and tells this popup which screens it has,
      so the screen list, Restart and the arrow keys work like the built-in ones. */
   let webApp = null;
-  const askApp = m => { const f = screen.querySelector('.pm-iframe'); if(webApp && f && f.contentWindow) f.contentWindow.postMessage({pmApp:1, ...m}, '*'); };
+  const askApp = m => { const f = screen.querySelector('.pm-iframe'); if(webApp && f && f.contentWindow) f.contentWindow.postMessage({pmApp:1, ...m}, location.origin); };
   function goApp(id){
     askApp({go:id});
     if(window.innerWidth<=1020) phoneWrap.scrollIntoView({behavior:'smooth', block:'center'});
@@ -546,7 +276,7 @@ PROTOTYPES.food = (() => {
   }
   window.addEventListener('message', e=>{
     const f = screen.querySelector('.pm-iframe'), m = e.data;
-    if(!webApp || !f || e.source!==f.contentWindow || !m || m.pmApp!==1) return;
+    if(!webApp || !f || e.origin!==location.origin || e.source!==f.contentWindow || !m || m.pmApp!==1) return;
     if(m.key){ if(m.key==='Escape') close(); else appKey(m.key); return; }
     if(Array.isArray(m.flows) && !webApp.ids.length){
       webApp.ids = m.flows.flatMap(([,l])=>l.map(x=>x[0]));
@@ -567,7 +297,9 @@ PROTOTYPES.food = (() => {
   });
 
   /* ---------- open / close ---------- */
+  let closing = 0;
   function open(d, card){
+    clearTimeout(closing); screen.innerHTML = '';
     modal.classList.remove('pm-film'); turnPhone(false); webApp = null; demo = d; lastFocus = card || document.activeElement;
     modal.style.setProperty('--pm-accent', d.accent || '#00E5FF');
     buildIntro(d, card);
@@ -587,7 +319,7 @@ PROTOTYPES.food = (() => {
     overlay.classList.remove('pm-in'); overlay.setAttribute('aria-hidden','true');
     document.documentElement.style.overflow=''; document.body.style.overflow='';
     const v = document.getElementById('pmVideo'); if(v){ v.pause(); }
-    setTimeout(()=>{ if(!overlay.classList.contains('pm-in')){ overlay.classList.remove('pm-show'); screen.innerHTML=''; proto=null; webApp=null; demo=null; } }, 320);
+    closing = setTimeout(()=>{ if(!overlay.classList.contains('pm-in')){ overlay.classList.remove('pm-show'); screen.innerHTML=''; proto=null; webApp=null; demo=null; } }, 320);
     if(lastFocus && lastFocus.focus) lastFocus.focus({preventScroll:true});
   }
   closeBtn.addEventListener('click', close);

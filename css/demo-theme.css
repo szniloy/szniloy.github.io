@@ -1,0 +1,5 @@
+/* colours for the app popup, to match this design */
+.pm-overlay{--bg:#1a0913;--bg-2:#220d19;--bg-alt:#220d19;--surface:#2a1120;--surface-2:#35172a;--cyan:#f2ac13;--cyan-dim:rgb(242 172 19/.18);--green:#36c26b;--ink:#fff;--ink-dim:#e0d2da;--ink-dimmer:#b09aa7;--line:rgb(255 255 255/.12);--line-strong:rgb(255 255 255/.24);--ease:cubic-bezier(.2,.9,.2,1);--ease-out:cubic-bezier(.2,.9,.2,1);--font-body:Archivo,Arial,sans-serif;--font-display:Archivo,Arial,sans-serif;--font-mono:Archivo,Arial,sans-serif;color:#fff}
+.pm-overlay a{text-decoration:none}
+.pm-overlay .pm-restart{background:transparent;color:#fff;border:1px solid rgb(255 255 255/.3)}
+.pm-overlay .pm-panel{background:#220d19}

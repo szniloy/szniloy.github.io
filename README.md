@@ -1,71 +1,47 @@
 # szniloy.github.io
 
-Portfolio website of **Md Sahiduzzaman Niloy**, Mobile App Developer (Kotlin · KMP · UI/UX).
+Portfolio website of **Md Sahiduzzaman Niloy**, Mobile App Developer (Kotlin, KMP, UI/UX).
 Live: https://szniloy.github.io/
 
-## Project structure
+The name NILOY stands in 3D letters. Scrolling flies the camera through each phone screen into the next app's world.
+It is a plain static website: no build step, no server, no tracking, no outside scripts.
+
+## Files
 
 ```
-szniloy.github.io/
-├── index.html                       Page content (all sections)
-├── robots.txt / sitemap.xml         Search engine files
-├── css/
-│   ├── style.css                    Site styles
-│   └── project-demos.css            Project popup styles
-├── js/
-│   ├── main.js                      Site effects: loader, menu, sliders, counters
-│   ├── project-demos-config.js      ← Project popup settings (edit this one)
-│   └── project-demos.js             Popup engine + built-in prototypes
-└── resources/                       All media in one place
-    ├── brand/                       Logo, tab icons, link-preview cover (og-cover.jpg)
-    ├── images/                      Project card images
-    ├── videos/                      Demo recordings (.mp4)
-    └── prototypes/                  Prototype files
-        ├── food-app/                Photos used inside the Food App prototype
-        ├── rondo/                   Rondo restaurant app
-        ├── tautline/                Tautline 3D chat app
-        ├── daylong/                 Daylong 3D real estate app
-        └── filmglade/               Filmglade 3D movie streaming app
+index.html                     All page text and sections, Google and link-preview tags
+404.html                       Shown for a wrong address
+css/style.css                  Page styles
+css/project-demos.css          App popup styles        (demo-theme.css: its colours)
+js/world.js                    The 3D journey: letters and the five app worlds
+js/page.js                     Project list, app card, "How your app gets made" phone
+js/project-demos-config.js     App popup settings (edit this one)
+js/project-demos.js            App popup engine
+js/homes.js, letters.js        3D data: Daylong homes, letter shapes
+js/three.min.js                three.js r160 (MIT)
+tex/                           Pictures used inside the 3D worlds
+resources/brand/               Logo, tab icons, link-preview cover (og-cover.jpg)
+resources/images/              Project pictures
+resources/videos/              Demo recordings (.mp4)
+resources/prototypes/          The apps: rondo, tautline, daylong, filmglade
+portfolio_web/                 Sends visitors from the old address to the new one
 ```
 
-## Project demos (popup prototype / video)
+## Add a project
 
-Clicking a project card opens a popup with a live demo of the app on a phone, plus a side panel to jump between screens.
+The 3D journey stays at five apps. New projects go in the **All projects** list only.
 
-### Add a demo to a project
+1. Put its picture in `resources/images/`.
+2. In `js/page.js`, add a line to `apps` (after the first five) and a colour to `icon`:
+   `{ k: 'myapp', name: 'My App', text: 'One short line.', code: 'https://github.com/szniloy/myapp', img: 'myapp-app.jpg' }`
+3. To let people try it, add `demo: 'myapp'` there, a card with `data-demo="myapp"` inside `<div hidden id="cards">` in `index.html`,
+   and an entry with the same key in `js/project-demos-config.js`.
 
-1. In `index.html`, give the project card a key:
-   ```html
-   <div class="proj-card reveal" data-demo="myapp" style="--i:6;--proj-color:#7C6CFF;">
-   ```
-2. In `js/project-demos-config.js`, add an entry with the same key and pick one type.
+The first five lines of `apps` match the order of the 3D worlds, so keep them in place.
 
-**Video** (portrait screen recording, `.mp4`, ideally under 20 MB):
-```js
-myapp: {
-  type:'video', src:'resources/videos/myapp.mp4',
-  name:'My App', tagline:'Short line. <em>Highlighted part.</em>',
-  about:'One or two sentences about the app.',
-  logo:'🚀', accent:'#7C6CFF', repo:'https://github.com/szniloy/myapp',
-  chapters:[['Home',0],['Checkout',12]]   // optional, [label, seconds]
-},
-```
+## Good to know
 
-**Figma prototype** (or any web link, or a local prototype such as `resources/prototypes/myapp/index.html`). In Figma, set the prototype device to **None**:
-```js
-myapp: { type:'embed', src:'https://www.figma.com/proto/....', name:'My App', tagline:'...', about:'...', logo:'🚀', accent:'#7C6CFF', repo:'...' },
-```
-
-**Full web app** (its own folder with its own screens, like Rondo, Tautline, Daylong and Filmglade):
-```js
-myapp: { type:'app', src:'resources/prototypes/myapp/index.html', name:'My App', tagline:'...', about:'...', logo:'🚀', accent:'#7C6CFF', repo:'...' },
-```
-
-**Built-in coded prototype**: `food` (`type:'prototype', prototype:'food'`).
-
-### Notes
-- After changing a popup file (`project-demos-config.js`, `project-demos.js` or `project-demos.css`), change its `?v=` number in `index.html`, so returning visitors get the new version right away.
-- `src:''` keeps the popup hidden until the video or link is ready. The card then works like a normal card.
-- Book Store (`books`) is ready for a video: add `resources/videos/book-store.mp4`, then fill in its `src`.
-- A web app can send `{pmApp:1, turn:true}` to turn the phone sideways (Filmglade does this when a film plays).
-- To change a project card image, replace the file in `resources/images/` and keep the same name.
+- After changing a CSS or JS file, change every `?v=` value in `index.html`, so returning visitors get the new version right away.
+- `index.html` has a security rule (Content-Security-Policy) that only lets files from this website run.
+  To add an outside script, font or embed, its address must be added there first.
+- Never put passwords, API keys or client files in this repository. Everything in it is public.
