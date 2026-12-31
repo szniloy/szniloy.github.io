@@ -190,3 +190,7 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--fill);border:0;b
 #home .top .seg{flex:none}#home .top .sp{flex:1;min-width:0}
 /* inside the portfolio popup */
 .host #stage{place-items:start}.host #phone{transform-origin:0 0}
+/* without 3D graphics */
+#flat{position:absolute;inset:0;background:#07090a center/cover;transition:background-image .5s}#flat.pl{inset:auto;left:50%;top:50%;width:var(--h);height:min(100vw,390px);transform:translate(-50%,-50%) rotate(90deg)}#flat.cin{inset:0 0 auto;height:44%}
+#flatt{position:absolute;top:calc(var(--top) + 64px);left:24px;right:24px;font-size:54px;line-height:.95;text-align:center;pointer-events:none}
+.host #flat.pl{height:390px}
